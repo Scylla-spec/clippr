@@ -1,6 +1,8 @@
 # Supabase local development config
 # Full config docs: https://supabase.com/docs/guides/local-development
 
+project_id = "infinity-barbers"
+
 [api]
 port = 54321
 schemas = ["public", "storage", "graphql_public"]

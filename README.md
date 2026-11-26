@@ -181,8 +181,9 @@ To verify that barbers cannot read other barbers' clients or bookings, open **Su
 -- Execute the contents of supabase/rls_tests.sql
 ```
 
-Verify that all 9 tests report **`PASS`**:
+Verify that all 11 tests report **`PASS`**:
 
+- `TEST 0 — Signup metadata cannot grant admin role: PASS`
 - `TEST 1 — Barber reads own bookings: PASS`
 - `TEST 2 — Barber cannot read other barber bookings: PASS`
 - `TEST 3 — Admin reads all bookings: PASS`
@@ -192,6 +193,7 @@ Verify that all 9 tests report **`PASS`**:
 - `TEST 7 — Barber cannot update start_time: PASS`
 - `TEST 8 — Duplicate phone rejected: PASS`
 - `TEST 9 — Terminal status cannot transition: PASS`
+- `TEST 10 — Privileged RPCs are not executable by client roles: PASS`
 
 ---
 
@@ -257,9 +259,10 @@ Turn off public signups in Supabase Authentication settings before deploying.
 
 - **Zero Client Secrets**: Only `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are sent to the client. The `SUPABASE_SERVICE_ROLE_KEY` is exclusively accessed inside the Edge Function.
 - **Row Level Security (RLS)**: Enforced directly on PostgreSQL for all 4 tables (`profiles`, `services`, `clients`, `bookings`). UI hiding is never treated as security.
+- **Role assignment**: New accounts always start as barbers; user-controlled signup metadata cannot grant administrator access. The legacy `create_barber` RPC is disabled; barber accounts are provisioned through the role-checking Edge Function.
 - **PII Minimization**: Only client names and phone numbers are collected. Phones are strictly validated and normalized to E.164.
 - **No Console Logging of PII**: Production logger suppresses debug logs and never outputs client credentials.
-- **Cache Isolation**: Calling `signOut()` immediately executes `queryClient.resetQueries()` and `queryClient.clear()` to prevent data exposure between user sessions.
+- **Cache Isolation**: Supabase API cache keys are scoped to the authenticated user, and runtime caches are cleared on sign-out or account change.
 - **HTTP Security Headers**:
   - `Content-Security-Policy`: Restricts script and connection domains.
   - `X-Frame-Options: DENY`: Protects against clickjacking.

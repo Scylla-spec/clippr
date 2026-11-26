@@ -2,6 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import path from 'path'
+import { userScopedCacheKey } from './src/lib/userScopedCacheKey'
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -87,6 +88,7 @@ export default defineConfig({
             method: 'GET',
             options: {
               cacheName: 'infinity-api-cache',
+              plugins: [{ cacheKeyWillBeUsed: userScopedCacheKey }],
               networkTimeoutSeconds: 4,
               expiration: {
                 maxEntries: 50,
@@ -116,7 +118,7 @@ export default defineConfig({
     strictPort: true,
   },
   build: {
-    sourcemap: true,
+    sourcemap: false,
     rollupOptions: {
       output: {
         manualChunks: {

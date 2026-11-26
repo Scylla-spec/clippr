@@ -76,21 +76,5 @@ BEGIN
 END;
 $$;
 
--- Alternate parameter order used by older clients.
-CREATE OR REPLACE FUNCTION public.create_barber(
-  new_email text,
-  new_password text,
-  new_full_name text
-)
-RETURNS jsonb
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = public, auth
-AS $$
-BEGIN
-  RETURN public.create_barber(new_email, new_full_name, new_password);
-END;
-$$;
-
 GRANT EXECUTE ON FUNCTION public.create_barber(text, text, text) TO authenticated;
 NOTIFY pgrst, 'reload schema';
