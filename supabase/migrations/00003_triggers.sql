@@ -4,7 +4,7 @@
 
 -- ---------------------------------------------------------------------------
 -- 1. Auto-create a profile row when a new auth user is inserted.
---    The Edge Function (Step 4) calls admin.createUser() and then immediately
+--    The Edge Function (Step 4) calls auth.admin.createUser() and then immediately
 --    upserts the profile with the correct role and full_name.
 --    This trigger is a safety net for any other signup path.
 -- ---------------------------------------------------------------------------

@@ -28,7 +28,7 @@ describe('AdminSidebar', () => {
       ['Appointments', '/admin/appointments'],
       ['Walk-ins', '/admin/walk-ins'],
       ['Customers', '/admin/customers'],
-      ['Barbers', '/admin/barbers'],
+      ['Team', '/admin/barbers'],
       ['Services', '/admin/services'],
       ['Reports', '/admin/reports'],
       ['Settings', '/admin/settings'],

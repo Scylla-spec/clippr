@@ -11,7 +11,6 @@ import {
   LogOut,
   Menu,
   Plus,
-  Scissors,
   Settings,
   Users,
   X,
@@ -227,7 +226,7 @@ export function AdminMorePage() {
   const [isSigningOut, setIsSigningOut] = useState(false)
 
   const links: { label: string; to: string; Icon: LucideIcon }[] = [
-    { label: 'Barbers', to: '/admin/barbers', Icon: Scissors },
+    { label: 'Team', to: '/admin/barbers', Icon: Users },
     { label: 'Services', to: '/admin/services', Icon: BriefcaseBusiness },
     { label: 'Reports', to: '/admin/reports', Icon: ChartColumn },
     { label: 'Settings', to: '/admin/settings', Icon: Settings },

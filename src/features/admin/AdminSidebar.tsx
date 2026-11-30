@@ -32,7 +32,7 @@ const primaryNavigation: AdminNavItem[] = [
   { label: 'Appointments', to: '/admin/appointments', Icon: CalendarDays },
   { label: 'Walk-ins', to: '/admin/walk-ins', Icon: UserRound },
   { label: 'Customers', to: '/admin/customers', Icon: Users },
-  { label: 'Barbers', to: '/admin/barbers', Icon: Scissors },
+  { label: 'Team', to: '/admin/barbers', Icon: Users },
   { label: 'Services', to: '/admin/services', Icon: BriefcaseBusiness },
   { label: 'Reports', to: '/admin/reports', Icon: ChartColumn },
 ]

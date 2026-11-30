@@ -1,6 +1,7 @@
 import * as z from 'zod'
 
-export const createBarberSchema = z.object({
+export const createUserSchema = z.object({
+  role: z.enum(['admin', 'barber']),
   fullName: z
     .string()
     .trim()
@@ -18,4 +19,4 @@ export const createBarberSchema = z.object({
     .max(72, 'Password cannot exceed 72 characters'),
 })
 
-export type CreateBarberFormData = z.infer<typeof createBarberSchema>
+export type CreateUserFormData = z.infer<typeof createUserSchema>

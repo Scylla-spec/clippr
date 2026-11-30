@@ -1,12 +1,12 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4'
 
-interface CreateBarberPayload {
-  email?: string
-  password?: string
-  fullName?: string
-}
+type CreateUserPayload = Record<string, unknown>
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+function isPayload(value: unknown): value is CreateUserPayload {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
 
 function getCorsHeaders(req: Request): Record<string, string> {
   const origin = req.headers.get('Origin')
@@ -59,7 +59,7 @@ Deno.serve(async (req: Request) => {
     const anonKey = Deno.env.get('SUPABASE_ANON_KEY')
 
     if (!supabaseUrl || !serviceRoleKey || !anonKey) {
-      console.error('Missing required environment keys in create-barber function')
+      console.error('Missing required environment keys in create-user function')
       return new Response(JSON.stringify({ error: 'Server configuration error' }), {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -106,7 +106,7 @@ Deno.serve(async (req: Request) => {
     }
 
     // 2. Parse and validate body
-    let body: CreateBarberPayload
+    let body: unknown
     try {
       body = await req.json()
     } catch {
@@ -116,7 +116,15 @@ Deno.serve(async (req: Request) => {
       })
     }
 
+    if (!isPayload(body)) {
+      return new Response(JSON.stringify({ error: 'Invalid request payload' }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
+
     const { email, password, fullName } = body
+    const role = body.role
 
     if (
       !email ||
@@ -158,10 +166,17 @@ Deno.serve(async (req: Request) => {
       )
     }
 
+    if (role !== 'admin' && role !== 'barber') {
+      return new Response(JSON.stringify({ error: 'Role must be admin or barber' }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
+
     const normalizedEmail = email.trim().toLowerCase()
     const trimmedFullName = fullName.trim()
 
-    // 3. Use admin service role client to create barber auth user
+    // 3. Use admin service role client to create the auth user.
     const adminClient = createClient(supabaseUrl, serviceRoleKey)
 
     const { data: createdAuth, error: createError } = await adminClient.auth.admin.createUser({
@@ -170,7 +185,6 @@ Deno.serve(async (req: Request) => {
       email_confirm: true,
       user_metadata: {
         full_name: trimmedFullName,
-        role: 'barber',
       },
     })
 
@@ -184,38 +198,38 @@ Deno.serve(async (req: Request) => {
         return new Response(
           JSON.stringify({ error: 'A user with this email address already exists' }),
           {
-            status: 400,
+            status: 409,
             headers: { ...corsHeaders, 'Content-Type': 'application/json' },
           },
         )
       }
 
-      console.error('Failed to create auth user:', createError)
+      console.error('Failed to create auth user:', createError?.message)
       return new Response(JSON.stringify({ error: 'Failed to create user account' }), {
         status: 400,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })
     }
 
-    // 4. Ensure profile row exists with barber role and active status
+    // The profile role is authoritative; never trust editable auth metadata for privileges.
     const { data: profile, error: upsertError } = await adminClient
       .from('profiles')
       .upsert({
         id: createdAuth.user.id,
         full_name: trimmedFullName,
-        role: 'barber',
+        role,
         is_active: true,
       })
       .select()
       .single()
 
     if (upsertError) {
-      console.error('Failed to upsert barber profile:', upsertError)
+      console.error('Failed to upsert user profile:', upsertError.message)
       const { error: cleanupError } = await adminClient.auth.admin.deleteUser(createdAuth.user.id)
       if (cleanupError) {
         console.error('Failed to clean up auth user after profile creation failed:', cleanupError)
       }
-      return new Response(JSON.stringify({ error: 'Failed to create barber profile' }), {
+      return new Response(JSON.stringify({ error: 'Failed to create user profile' }), {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })
@@ -223,8 +237,8 @@ Deno.serve(async (req: Request) => {
 
     return new Response(
       JSON.stringify({
-        message: 'Barber created successfully',
-        barber: profile,
+        message: 'User created successfully',
+        user: profile,
       }),
       {
         status: 201,
@@ -232,7 +246,7 @@ Deno.serve(async (req: Request) => {
       },
     )
   } catch (err) {
-    console.error('Unhandled server error in create-barber:', err)
+    console.error('Unhandled server error in create-user:', err)
     return new Response(JSON.stringify({ error: 'An unexpected internal error occurred' }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

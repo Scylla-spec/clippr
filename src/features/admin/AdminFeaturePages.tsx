@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { format, startOfMonth, startOfYear, subDays } from 'date-fns'
 import { CalendarDays, ChevronRight, Download, MessageCircle, Phone, Users, X } from 'lucide-react'
 import { DayViewSchedule } from '@/features/bookings/DayViewSchedule'
-import { BarbersManager } from '@/features/barbers/BarbersManager'
+import { TeamManager } from '@/features/barbers/TeamManager'
 import { ServicesManager } from '@/features/services/ServicesManager'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -59,8 +59,11 @@ export function AdminWalkInsPage() {
 
 export function AdminBarbersPage() {
   return (
-    <PageFrame title="Barbers" description="Manage your team, barber accounts, and active status.">
-      <BarbersManager />
+    <PageFrame
+      title="Team"
+      description="Create admin and barber accounts and manage barber availability."
+    >
+      <TeamManager />
     </PageFrame>
   )
 }

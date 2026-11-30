@@ -1,39 +1,39 @@
 import { useState } from 'react'
-import { Scissors } from 'lucide-react'
-import { useBarbers, useCreateBarber, useToggleBarberActive } from './useBarbers'
+import { Users } from 'lucide-react'
+import { useTeamMembers, useCreateUser, useToggleBarberActive } from './useBarbers'
 import type { Profile } from '@/lib/database.types'
-import type { CreateBarberFormData } from './barber.schema'
+import type { CreateUserFormData } from './user.schema'
 import { Button } from '@/components/ui/Button'
 import { Card, CardBody } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { ErrorMessage } from '@/components/ui/ErrorMessage'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
-import { CreateBarberModal } from './CreateBarberModal'
+import { CreateUserModal } from './CreateUserModal'
 
-export function BarbersManager() {
-  const { data: barbers, isLoading, error, refetch } = useBarbers()
-  const createBarber = useCreateBarber()
+export function TeamManager() {
+  const { data: teamMembers, isLoading, error, refetch } = useTeamMembers()
+  const createUser = useCreateUser()
   const toggleActive = useToggleBarberActive()
 
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [barberToDeactivate, setBarberToDeactivate] = useState<Profile | null>(null)
 
-  const handleCreate = async (formData: CreateBarberFormData) => {
-    await createBarber.mutateAsync(formData)
+  const handleCreate = async (formData: CreateUserFormData) => {
+    await createUser.mutateAsync(formData)
   }
 
   return (
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold text-surface-900 dark:text-white">Barbers</h2>
+          <h2 className="text-lg font-bold text-surface-900 dark:text-white">Team members</h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Manage your shop roster, barber accounts, and active status.
+            Create administrator or barber accounts and manage barber availability.
           </p>
         </div>
         <Button variant="primary" size="sm" onClick={() => setIsModalOpen(true)}>
-          + Add Barber
+          + Add User
         </Button>
       </div>
 
@@ -43,19 +43,19 @@ export function BarbersManager() {
         </div>
       ) : error ? (
         <ErrorMessage
-          message={error instanceof Error ? error.message : 'Failed to load barbers'}
+          message={error instanceof Error ? error.message : 'Failed to load team members'}
           onRetry={() => void refetch()}
         />
-      ) : !barbers || barbers.length === 0 ? (
+      ) : !teamMembers || teamMembers.length === 0 ? (
         <Card>
           <CardBody>
             <EmptyState
-              icon={<Scissors className="h-10 w-10 text-slate-400" aria-hidden="true" />}
-              title="No barbers added"
-              description="Add barbers to your shop so appointments and walk-in queues can be assigned."
+              icon={<Users className="h-10 w-10 text-slate-400" aria-hidden="true" />}
+              title="No team members added"
+              description="Create an administrator or barber account to get started."
               action={
                 <Button variant="primary" size="sm" onClick={() => setIsModalOpen(true)}>
-                  Add First Barber
+                  Add First User
                 </Button>
               }
             />
@@ -63,50 +63,57 @@ export function BarbersManager() {
         </Card>
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {barbers.map((barber) => (
+          {teamMembers.map((member) => (
             <Card
-              key={barber.id}
+              key={member.id}
               className={`transition-shadow hover:shadow-md ${
-                !barber.is_active ? 'opacity-60 bg-slate-50 dark:bg-surface-800/50' : ''
+                !member.is_active ? 'opacity-60 bg-slate-50 dark:bg-surface-800/50' : ''
               }`}
             >
               <CardBody className="p-4 flex flex-col justify-between h-full space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="space-y-1">
                     <h3 className="font-semibold text-surface-900 dark:text-white leading-tight">
-                      {barber.full_name}
+                      {member.full_name}
                     </h3>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                      ID: <span className="font-mono text-[11px]">{barber.id.slice(0, 8)}…</span>
+                      {member.role === 'admin' ? 'Administrator' : 'Barber'} · ID:{' '}
+                      <span className="font-mono text-[11px]">{member.id.slice(0, 8)}…</span>
                     </p>
                   </div>
-                  <Badge variant={barber.is_active ? 'success' : 'default'}>
-                    {barber.is_active ? 'Active' : 'Inactive'}
+                  <Badge variant={member.is_active ? 'success' : 'default'}>
+                    {member.is_active ? 'Active' : 'Inactive'}
                   </Badge>
                 </div>
 
                 <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-surface-700 text-xs">
                   <span className="text-slate-500 dark:text-slate-400">
-                    {barber.is_active ? 'Can accept bookings' : 'Account deactivated'}
+                    {member.role === 'admin'
+                      ? 'Administrator account'
+                      : member.is_active
+                        ? 'Can accept bookings'
+                        : 'Account deactivated'}
                   </span>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (barber.is_active) {
-                        setBarberToDeactivate(barber)
-                      } else {
-                        void toggleActive.mutateAsync({ id: barber.id, is_active: true })
-                      }
-                    }}
-                    className={`font-medium p-1 ${
-                      barber.is_active
-                        ? 'text-red-600 hover:text-red-700 dark:text-red-400'
-                        : 'text-green-600 hover:text-green-700 dark:text-green-400'
-                    }`}
-                  >
-                    {barber.is_active ? 'Deactivate' : 'Activate'}
-                  </button>
+                  {member.role === 'barber' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (member.is_active) {
+                          setBarberToDeactivate(member)
+                        } else {
+                          void toggleActive.mutateAsync({ id: member.id, is_active: true })
+                        }
+                      }}
+                      className={`font-medium p-1 ${
+                        member.is_active
+                          ? 'text-red-600 hover:text-red-700 dark:text-red-400'
+                          : 'text-green-600 hover:text-green-700 dark:text-green-400'
+                      }`}
+                    >
+                      {member.is_active ? 'Deactivate' : 'Activate'}
+                    </button>
+                  )}
                 </div>
               </CardBody>
             </Card>
@@ -115,11 +122,11 @@ export function BarbersManager() {
       )}
 
       {/* Create Modal */}
-      <CreateBarberModal
+      <CreateUserModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onSubmit={handleCreate}
-        isLoading={createBarber.isPending}
+        isLoading={createUser.isPending}
       />
 
       {/* Deactivate confirmation dialog */}

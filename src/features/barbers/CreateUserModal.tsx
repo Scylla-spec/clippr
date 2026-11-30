@@ -2,28 +2,30 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Check, Copy, Eye, EyeOff } from 'lucide-react'
-import { createBarberSchema, type CreateBarberFormData } from './barber.schema'
+import { createUserSchema, type CreateUserFormData } from './user.schema'
+import { Field } from '@/components/ui/Field'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 
 interface CreatedCredentials {
   email: string
   password: string
+  role: CreateUserFormData['role']
 }
 
-interface CreateBarberModalProps {
+interface CreateUserModalProps {
   isOpen: boolean
   onClose: () => void
-  onSubmit: (data: CreateBarberFormData) => Promise<void>
+  onSubmit: (data: CreateUserFormData) => Promise<void>
   isLoading?: boolean
 }
 
-export function CreateBarberModal({
+export function CreateUserModal({
   isOpen,
   onClose,
   onSubmit,
   isLoading = false,
-}: CreateBarberModalProps) {
+}: CreateUserModalProps) {
   const [createdCredentials, setCreatedCredentials] = useState<CreatedCredentials | null>(null)
   const [isPasswordVisible, setIsPasswordVisible] = useState(false)
   const [submitError, setSubmitError] = useState('')
@@ -33,9 +35,10 @@ export function CreateBarberModal({
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<CreateBarberFormData>({
-    resolver: zodResolver(createBarberSchema),
+  } = useForm<CreateUserFormData>({
+    resolver: zodResolver(createUserSchema),
     defaultValues: {
+      role: 'barber',
       fullName: '',
       email: '',
       password: '',
@@ -67,12 +70,12 @@ export function CreateBarberModal({
     <div
       role="dialog"
       aria-modal="true"
-      aria-labelledby="create-barber-title"
+      aria-labelledby="create-user-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
     >
       <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl dark:bg-surface-800">
-        <h2 id="create-barber-title" className="text-lg font-bold text-surface-900 dark:text-white">
-          Add New Barber
+        <h2 id="create-user-title" className="text-lg font-bold text-surface-900 dark:text-white">
+          Add Team Member
         </h2>
         {createdCredentials ? (
           <div className="mt-5 space-y-4">
@@ -82,11 +85,13 @@ export function CreateBarberModal({
             >
               <div className="flex items-center gap-2 font-semibold text-status-success-text">
                 <Check className="h-5 w-5" aria-hidden="true" />
-                Barber account created
+                {createdCredentials.role === 'admin'
+                  ? 'Administrator account created'
+                  : 'Barber account created'}
               </div>
               <p className="mt-2 text-sm text-text">
-                Share these sign-in credentials with the barber. They can change the password from
-                Account.
+                Share these sign-in credentials with the new user. They can change the password
+                from Account.
               </p>
             </div>
             <Input label="Login email" value={createdCredentials.email} readOnly />
@@ -129,16 +134,31 @@ export function CreateBarberModal({
                 setSubmitError('')
                 try {
                   await onSubmit(data)
-                  setCreatedCredentials({ email: data.email, password: data.password })
+                  setCreatedCredentials({
+                    email: data.email,
+                    password: data.password,
+                    role: data.role,
+                  })
                   reset()
                 } catch (error) {
                   setSubmitError(
-                    error instanceof Error ? error.message : 'Failed to create barber account',
+                    error instanceof Error ? error.message : 'Failed to create user account',
                   )
                 }
               })}
               className="mt-5 space-y-4"
             >
+              <Field id="account-role" label="Account role">
+                <select
+                  id="account-role"
+                  className="block min-h-12 w-full rounded-ui-md border border-border bg-surface px-3 text-base text-text shadow-ui-sm focus:border-brand-text focus:outline-none focus:ring-2 focus:ring-brand-text"
+                  {...register('role')}
+                >
+                  <option value="barber">Barber</option>
+                  <option value="admin">Administrator</option>
+                </select>
+              </Field>
+
               <Input
                 label="Full Name"
                 placeholder="e.g. Tinashe Hove"
@@ -160,7 +180,7 @@ export function CreateBarberModal({
                 label="Temporary Password"
                 type={isPasswordVisible ? 'text' : 'password'}
                 placeholder="At least 8 characters"
-                hint="The barber can change this password after signing in."
+                hint="The new user can change this password after signing in."
                 error={errors.password?.message}
                 required
                 {...register('password')}
@@ -200,7 +220,7 @@ export function CreateBarberModal({
                   Cancel
                 </Button>
                 <Button type="submit" variant="primary" isLoading={isLoading}>
-                  Create Barber Account
+                  Create account
                 </Button>
               </div>
             </form>

@@ -14,7 +14,7 @@ const ADMIN_PAGE_TITLES: Record<string, string> = {
   '/admin/appointments': 'Appointments',
   '/admin/walk-ins': 'Walk-ins',
   '/admin/customers': 'Customers',
-  '/admin/barbers': 'Barbers',
+  '/admin/barbers': 'Team',
   '/admin/services': 'Services',
   '/admin/reports': 'Reports',
   '/admin/settings': 'Settings',

@@ -59,7 +59,7 @@ infinity-barbers/
 │   │   ├── admin/                # Admin shell layout, dashboard tabs
 │   │   ├── barber/               # Barber dashboard, Now Serving, Up Next, LiveIndicator
 │   │   ├── bookings/             # Day view, modals, queue pure logic, useBookings
-│   │   ├── barbers/              # Barber roster, Edge Function caller, modal
+│   │   ├── barbers/              # Team roster and user account management
 │   │   ├── services/             # Services catalog CRUD and pricing
 │   │   └── pwa/                  # OfflineBanner, InstallBanner, UpdatePrompt, hooks
 │   ├── lib/
@@ -76,7 +76,7 @@ infinity-barbers/
 ├── supabase/
 │   ├── config.toml               # Local Supabase configuration
 │   ├── functions/
-│   │   └── create-barber/        # Secure Deno Edge Function (service-role creation)
+│   │   └── create-user/          # Secure Deno Edge Function (admin/barber account creation)
 │   ├── migrations/               # Versioned PostgreSQL migrations
 │   │   ├── 00001_extensions_and_types.sql
 │   │   ├── 00002_tables.sql
@@ -142,7 +142,7 @@ This runs all migrations in `supabase/migrations/` and seeds the database with:
 
 ```bash
 # Note: --no-verify-jwt is strictly for local testing. In production, JWT verification must always be ON.
-pnpm supabase functions serve create-barber --no-verify-jwt
+pnpm supabase functions serve create-user --no-verify-jwt
 ```
 
 ### 6. Run the Vite development server
@@ -226,11 +226,11 @@ Turn off public signups in Supabase Authentication settings before deploying.
    ```bash
    pnpm supabase db push
    ```
-4. Deploy the `create-barber` Edge Function:
+4. Deploy the `create-user` Edge Function:
    ```bash
-   pnpm supabase functions deploy create-barber
+   pnpm supabase functions deploy create-user
    ```
-   > **Security Requirement**: The `create-barber` Edge Function must be deployed with JWT verification **ON** (default in Supabase CLI; never pass `--no-verify-jwt` outside local development). Configure the `ALLOWED_ORIGINS` environment variable in your Supabase dashboard or secrets (`pnpm supabase secrets set ALLOWED_ORIGINS="https://your-domain.com"`) to enforce origin allowlisting.
+   > **Security Requirement**: The `create-user` Edge Function must be deployed with JWT verification **ON** (default in Supabase CLI; never pass `--no-verify-jwt` outside local development). Configure the `ALLOWED_ORIGINS` environment variable in your Supabase dashboard or secrets (`pnpm supabase secrets set ALLOWED_ORIGINS="https://your-domain.com"`) to enforce origin allowlisting.
    > _(The Edge Function automatically inherits `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` within the Supabase Cloud environment)._
 
 ### 2. Frontend Deployment (Vercel)
@@ -259,7 +259,7 @@ Turn off public signups in Supabase Authentication settings before deploying.
 
 - **Zero Client Secrets**: Only `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are sent to the client. The `SUPABASE_SERVICE_ROLE_KEY` is exclusively accessed inside the Edge Function.
 - **Row Level Security (RLS)**: Enforced directly on PostgreSQL for all 4 tables (`profiles`, `services`, `clients`, `bookings`). UI hiding is never treated as security.
-- **Role assignment**: New accounts always start as barbers; user-controlled signup metadata cannot grant administrator access. The legacy `create_barber` RPC is disabled; barber accounts are provisioned through the role-checking Edge Function.
+- **Role assignment**: Public signups default to the barber role; signup metadata cannot grant administrator access. Active admins can create admin or barber accounts through the role-checking `create-user` Edge Function. The profile role is assigned server-side, and the legacy `create_barber` RPC is disabled.
 - **PII Minimization**: Only client names and phone numbers are collected. Phones are strictly validated and normalized to E.164.
 - **No Console Logging of PII**: Production logger suppresses debug logs and never outputs client credentials.
 - **Cache Isolation**: Supabase API cache keys are scoped to the authenticated user, and runtime caches are cleared on sign-out or account change.

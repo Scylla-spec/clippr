@@ -43,7 +43,7 @@ CREATE POLICY "barber: select own profile"
     AND id = auth.uid()
   );
 
--- Only admins can insert profiles (barber creation via Edge Function)
+-- Only admins can insert profiles (account creation via Edge Function)
 CREATE POLICY "admin: insert profiles"
   ON public.profiles FOR INSERT
   WITH CHECK (public.auth_role() = 'admin');
