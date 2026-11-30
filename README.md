@@ -76,13 +76,19 @@ infinity-barbers/
 ├── supabase/
 │   ├── config.toml               # Local Supabase configuration
 │   ├── functions/
-│   │   └── create-user/          # Secure Deno Edge Function (admin/barber account creation)
+│   │   ├── create-user/          # Secure Deno Edge Function (admin/barber account creation)
+│   │   └── initial-admin-signup/ # One-time secret-gated initial admin registration
 │   ├── migrations/               # Versioned PostgreSQL migrations
 │   │   ├── 00001_extensions_and_types.sql
 │   │   ├── 00002_tables.sql
 │   │   ├── 00003_triggers.sql
 │   │   ├── 00004_rls_policies.sql
-│   │   └── 00005_queue_view_and_realtime.sql
+│   │   ├── 00005_queue_view_and_realtime.sql
+│   │   ├── 00006_create_barber_rpc.sql
+│   │   ├── 00007_remove_named_barbers.sql
+│   │   ├── 00008_create_initial_admin.sql
+│   │   ├── 00009_security_hardening.sql
+│   │   └── 00010_one_time_admin_signup.sql
 │   ├── rls_tests.sql             # SQL verification suite for RLS
 │   └── seed.sql                  # Seed data (1 admin, 2 barbers, 4 services, bookings)
 ├── vercel.json                   # Vercel SPA rewrites & security headers
@@ -138,12 +144,15 @@ This runs all migrations in `supabase/migrations/` and seeds the database with:
 - **Shop Admin**: `admin@infinitybarbers.local`
 - 4 default services.
 
-### 5. Start the local Edge Function
+### 5. Start the local Edge Functions
 
 ```bash
 # Note: --no-verify-jwt is strictly for local testing. In production, JWT verification must always be ON.
 pnpm supabase functions serve create-user --no-verify-jwt
+pnpm supabase functions serve initial-admin-signup --no-verify-jwt --env-file .env.functions.local
 ```
+
+For local initial-admin setup, create the ignored `.env.functions.local` file with a random `INITIAL_ADMIN_SIGNUP_SECRET` at least 32 characters long. Never commit this file.
 
 ### 6. Run the Vite development server
 
@@ -181,7 +190,7 @@ To verify that barbers cannot read other barbers' clients or bookings, open **Su
 -- Execute the contents of supabase/rls_tests.sql
 ```
 
-Verify that all 11 tests report **`PASS`**:
+Verify that all 12 tests report **`PASS`**:
 
 - `TEST 0 — Signup metadata cannot grant admin role: PASS`
 - `TEST 1 — Barber reads own bookings: PASS`
@@ -194,26 +203,13 @@ Verify that all 11 tests report **`PASS`**:
 - `TEST 8 — Duplicate phone rejected: PASS`
 - `TEST 9 — Terminal status cannot transition: PASS`
 - `TEST 10 — Privileged RPCs are not executable by client roles: PASS`
+- `TEST 11 — Initial admin setup is service-role only: PASS`
 
 ---
 
 ## Production Deployment
 
-Never run `supabase/seed.sql` against a production database. Create the first administrator in the Supabase Dashboard, then promote that auth user from the SQL Editor:
-
-```sql
-update public.profiles
-set role = 'admin', is_active = true
-where id = (
-  select id
-  from auth.users
-  where email = 'admin@infinitybarbers.local'
-);
-```
-
-Use the email for the intended owner/admin account in the SQL query, and run it only in the Supabase project configured in the app's `VITE_SUPABASE_URL`. The signed-in account must have a matching row in `public.profiles` with `role = 'admin'` and `is_active = true`; after changing it, sign out and back in. Do not make a user an admin from the client app.
-
-Turn off public signups in Supabase Authentication settings before deploying.
+Never run `supabase/seed.sql` against a production database. Enable email signups in Supabase Authentication to allow barber self-registration. Public signup metadata is never trusted for role assignment: public signups are always barbers.
 
 ### 1. Supabase Cloud Setup
 
@@ -226,12 +222,14 @@ Turn off public signups in Supabase Authentication settings before deploying.
    ```bash
    pnpm supabase db push
    ```
-4. Deploy the `create-user` Edge Function:
+4. Configure `INITIAL_ADMIN_SIGNUP_SECRET` with a random value of at least 32 characters, and set `ALLOWED_ORIGINS` to your production app origin. This code is required for the one-time admin setup and can only be used once.
+5. Deploy both Edge Functions with JWT verification **ON** (the default):
    ```bash
    pnpm supabase functions deploy create-user
+   pnpm supabase functions deploy initial-admin-signup
    ```
-   > **Security Requirement**: The `create-user` Edge Function must be deployed with JWT verification **ON** (default in Supabase CLI; never pass `--no-verify-jwt` outside local development). Configure the `ALLOWED_ORIGINS` environment variable in your Supabase dashboard or secrets (`pnpm supabase secrets set ALLOWED_ORIGINS="https://your-domain.com"`) to enforce origin allowlisting.
-   > _(The Edge Function automatically inherits `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` within the Supabase Cloud environment)._
+   > The initial admin setup code is entered on the login page, then the backend atomically consumes it. Delete the `INITIAL_ADMIN_SIGNUP_SECRET` after setup as additional defense. Later admins must be created by an active administrator from team management.
+   > Both functions automatically inherit `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` within Supabase Cloud. Never pass `--no-verify-jwt` outside local development.
 
 ### 2. Frontend Deployment (Vercel)
 
@@ -257,9 +255,9 @@ Turn off public signups in Supabase Authentication settings before deploying.
 
 ## Security Model & Best Practices
 
-- **Zero Client Secrets**: Only `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are sent to the client. The `SUPABASE_SERVICE_ROLE_KEY` is exclusively accessed inside the Edge Function.
-- **Row Level Security (RLS)**: Enforced directly on PostgreSQL for all 4 tables (`profiles`, `services`, `clients`, `bookings`). UI hiding is never treated as security.
-- **Role assignment**: Public signups default to the barber role; signup metadata cannot grant administrator access. Active admins can create admin or barber accounts through the role-checking `create-user` Edge Function. The profile role is assigned server-side, and the legacy `create_barber` RPC is disabled.
+- **Zero Client Secrets**: Only `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are sent to the client. The service-role key and one-time admin setup code are exclusively accessed inside Edge Functions.
+- **Row Level Security (RLS)**: Enforced on application tables, and the one-time admin setup state is inaccessible to client roles. UI hiding is never treated as security.
+- **Role assignment**: Public signups are always assigned the barber role by the database trigger; signup metadata cannot grant administrator access. A secret-gated, single-use setup code creates the initial admin through an Edge Function and an atomic database claim. Later admins are created by active admins through the role-checking `create-user` Edge Function. The legacy `create_barber` RPC is disabled.
 - **PII Minimization**: Only client names and phone numbers are collected. Phones are strictly validated and normalized to E.164.
 - **No Console Logging of PII**: Production logger suppresses debug logs and never outputs client credentials.
 - **Cache Isolation**: Supabase API cache keys are scoped to the authenticated user, and runtime caches are cleared on sign-out or account change.

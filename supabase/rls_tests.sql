@@ -274,6 +274,16 @@ BEGIN
   END IF;
   RAISE NOTICE 'TEST 9 — Terminal status cannot transition: PASS';
 
+  -- ── TEST 11: Initial admin setup is service-role only ────────────────────
+  IF has_function_privilege('anon', 'public.claim_initial_admin(uuid)', 'EXECUTE')
+    OR has_function_privilege('authenticated', 'public.claim_initial_admin(uuid)', 'EXECUTE')
+    OR has_table_privilege('anon', 'public.initial_admin_setup', 'SELECT')
+    OR has_table_privilege('authenticated', 'public.initial_admin_setup', 'SELECT')
+  THEN
+    RAISE EXCEPTION 'TEST 11 FAIL: client roles can access initial admin setup';
+  END IF;
+  RAISE NOTICE 'TEST 11 — Initial admin setup is service-role only: PASS';
+
   RAISE NOTICE '=== END OF RLS TESTS ===';
 END $$;
 

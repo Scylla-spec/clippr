@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { loginSchema } from '@/features/auth/auth.schema'
+import { loginSchema, signUpSchema } from '@/features/auth/auth.schema'
 
 describe('loginSchema', () => {
   it('validates a correct email and password', () => {
@@ -48,6 +48,35 @@ describe('loginSchema', () => {
     expect(result.success).toBe(false)
     if (!result.success) {
       expect(result.error.issues.length).toBeGreaterThanOrEqual(2)
+    }
+  })
+})
+
+describe('signUpSchema', () => {
+  const barberSignup = {
+    role: 'barber',
+    fullName: '  Tinashe Hove  ',
+    email: 'Tinashe@InfinityBarbers.local',
+    password: 'password123',
+  }
+
+  it('normalizes valid barber account details', () => {
+    const result = signUpSchema.safeParse(barberSignup)
+
+    expect(result.success).toBe(true)
+    if (result.success) {
+      expect(result.data.fullName).toBe('Tinashe Hove')
+      expect(result.data.email).toBe('tinashe@infinitybarbers.local')
+      expect(result.data.role).toBe('barber')
+    }
+  })
+
+  it('requires a one-time setup code for admin registration', () => {
+    const result = signUpSchema.safeParse({ ...barberSignup, role: 'admin' })
+
+    expect(result.success).toBe(false)
+    if (!result.success) {
+      expect(result.error.issues[0]?.message).toBe('Admin setup code is required')
     }
   })
 })
