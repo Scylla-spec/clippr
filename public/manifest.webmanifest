@@ -1,13 +1,15 @@
 {
+  "id": "/",
   "name": "Infinity Barbers",
   "short_name": "Infinity",
-  "description": "Barbershop booking and queue management system",
+  "description": "Installable barbershop queue management and booking system",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait-primary",
   "theme_color": "#1C1C1E",
-  "background_color": "#1a1a38",
+  "background_color": "#161618",
   "lang": "en",
   "icons": [
     {
@@ -29,13 +31,20 @@
       "purpose": "maskable"
     }
   ],
-  "categories": ["business", "productivity"],
+  "categories": ["business", "productivity", "lifestyle"],
   "shortcuts": [
     {
       "name": "Walk-in",
       "short_name": "Walk-in",
       "description": "Add a walk-in client",
-      "url": "/admin/bookings/walk-in",
+      "url": "/admin/walk-ins",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Barber Chair",
+      "short_name": "My Chair",
+      "description": "View today's queue for your chair",
+      "url": "/barber/dashboard",
       "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
     }
   ]

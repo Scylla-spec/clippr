@@ -14,9 +14,10 @@ if (!supabaseUrl || !supabaseAnonKey) {
 
 export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey, {
   auth: {
-    // Persist session across page loads (localStorage)
+    // Store session in sessionStorage so closing the tab/browser logs the user out.
+    storage: typeof window !== 'undefined' ? window.sessionStorage : undefined,
     persistSession: true,
-    // Auto-refresh the JWT before it expires
+    // Auto-refresh the JWT while the tab stays active.
     autoRefreshToken: true,
     // Detect and restore session from URL hash (magic link / OAuth callback)
     detectSessionInUrl: true,

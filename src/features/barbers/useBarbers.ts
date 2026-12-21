@@ -8,9 +8,9 @@ export const BARBERS_QUERY_KEY = ['barbers'] as const
 export const TEAM_MEMBERS_QUERY_KEY = ['team-members'] as const
 
 /**
- * Maps create-user Edge Function error responses to friendly user messages.
+ * Maps Edge Function error responses to friendly user messages.
  */
-async function mapCreateUserError(err: unknown): Promise<string> {
+async function mapFunctionError(err: unknown, fnName: string): Promise<string> {
   if (err instanceof Error) {
     const msg = err.message
     if ('context' in err && err.context instanceof Response) {
@@ -22,22 +22,22 @@ async function mapCreateUserError(err: unknown): Promise<string> {
           'error' in responseBody &&
           typeof responseBody.error === 'string'
         ) {
-          return mapCreateUserMessage(responseBody.error)
+          return mapFunctionMessage(responseBody.error, fnName)
         }
       } catch {
         // Fall back to the SDK error when the response is not JSON.
       }
     }
-    return mapCreateUserMessage(msg)
+    return mapFunctionMessage(msg, fnName)
   }
-  return 'Failed to create user account. Please try again.'
+  return 'Request failed. Please try again.'
 }
 
-function mapCreateUserMessage(msg: string): string {
+function mapFunctionMessage(msg: string, fnName: string): string {
   const lower = msg.toLowerCase()
 
   if (lower.includes('failed to send a request') || lower.includes('failed to fetch')) {
-    return 'Unable to reach the server. Please verify the create-user Edge Function is deployed.'
+    return `Unable to reach the server. Please verify the ${fnName} Edge Function is deployed.`
   }
   if (
     lower.includes('already registered') ||
@@ -46,8 +46,8 @@ function mapCreateUserMessage(msg: string): string {
   ) {
     return 'An account with this email address already exists.'
   }
-  if (lower.includes('forbidden') || lower.includes('administrator') || lower.includes('403')) {
-    return 'Permission denied: Only active administrators can add users.'
+  if (lower.includes('forbidden') || lower.includes('403')) {
+    return 'Permission denied: Only active administrators can manage team accounts.'
   }
   if (lower.includes('unauthorized') || lower.includes('token') || lower.includes('401')) {
     return 'Your session has expired. Please sign in again.'
@@ -103,12 +103,12 @@ export function useCreateUser() {
       })
 
       if (error) {
-        throw new Error(await mapCreateUserError(error))
+        throw new Error(await mapFunctionError(error, 'create-user'))
       }
 
       if (data && typeof data === 'object' && 'error' in data) {
         const serverError = new Error(String((data as { error: unknown }).error))
-        throw new Error(await mapCreateUserError(serverError))
+        throw new Error(await mapFunctionError(serverError, 'create-user'))
       }
 
       return data
@@ -144,12 +144,85 @@ export function useToggleBarberActive() {
       return data
     },
     onSuccess: (data) => {
-      toast.success(`Barber ${data.is_active ? 'activated' : 'deactivated'}`)
+      toast.success(`${data.full_name} ${data.is_active ? 'activated' : 'deactivated'}`)
       void queryClient.invalidateQueries({ queryKey: TEAM_MEMBERS_QUERY_KEY })
       void queryClient.invalidateQueries({ queryKey: BARBERS_QUERY_KEY })
     },
     onError: (err: Error) => {
-      toast.error(err.message || 'Failed to change barber status')
+      toast.error(err.message || 'Failed to change member status')
+    },
+  })
+}
+
+/**
+ * Updates a team member's display name and role.
+ * Allowed for admins via RLS.
+ */
+export function useUpdateTeamMember() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async ({
+      id,
+      full_name,
+      role,
+    }: {
+      id: string
+      full_name: string
+      role: Profile['role']
+    }) => {
+      const { data, error } = await supabase
+        .from('profiles')
+        .update({ full_name: full_name.trim(), role })
+        .eq('id', id)
+        .select()
+        .single()
+
+      if (error) throw error
+      return data
+    },
+    onSuccess: (data) => {
+      toast.success(`${data.full_name} updated`)
+      void queryClient.invalidateQueries({ queryKey: TEAM_MEMBERS_QUERY_KEY })
+      void queryClient.invalidateQueries({ queryKey: BARBERS_QUERY_KEY })
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || 'Failed to update team member')
+    },
+  })
+}
+
+/**
+ * Permanently deletes a team member account via the delete-user Edge Function.
+ * The Edge Function prevents deleting yourself, the last active admin, or users with bookings.
+ */
+export function useDeleteUser() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async (userId: string) => {
+      const { data, error } = await supabase.functions.invoke('delete-user', {
+        body: { userId },
+      })
+
+      if (error) {
+        throw new Error(await mapFunctionError(error, 'delete-user'))
+      }
+
+      if (data && typeof data === 'object' && 'error' in data) {
+        const serverError = new Error(String((data as { error: unknown }).error))
+        throw new Error(await mapFunctionError(serverError, 'delete-user'))
+      }
+
+      return data
+    },
+    onSuccess: () => {
+      toast.success('Team member deleted')
+      void queryClient.invalidateQueries({ queryKey: TEAM_MEMBERS_QUERY_KEY })
+      void queryClient.invalidateQueries({ queryKey: BARBERS_QUERY_KEY })
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || 'Failed to delete team member')
     },
   })
 }

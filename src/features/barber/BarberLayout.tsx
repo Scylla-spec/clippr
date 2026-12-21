@@ -23,25 +23,9 @@ export default function BarberLayout() {
       mainClassName="mx-auto w-full max-w-4xl p-4 pb-[calc(56px+env(safe-area-inset-bottom)+1.5rem)] sm:p-6 lg:pb-6"
       header={
         <header className="sticky top-0 z-30 border-b border-white/10 bg-sidebar text-white">
-          <div className="mx-auto flex min-h-14 max-w-4xl items-center justify-between gap-2 px-4 pt-[env(safe-area-inset-top)] sm:px-6 lg:hidden">
-            <div className="flex min-w-0 items-center gap-3">
-              <AnimatedInfinity size={40} animate={false} />
-              <span className="truncate text-sm font-semibold">Infinity Barbers</span>
-            </div>
-            <div className="flex shrink-0 items-center gap-1">
-              <Link
-                to="/barber/account"
-                aria-label={`Account settings for ${user?.profile?.full_name ?? 'barber'}`}
-                className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-brand-500 text-sm font-bold text-on-brand"
-              >
-                {(user?.profile?.full_name ?? 'B')
-                  .split(/\s+/)
-                  .filter(Boolean)
-                  .slice(0, 2)
-                  .map((part) => part[0].toUpperCase())
-                  .join('')}
-              </Link>
-            </div>
+          <div className="mx-auto flex min-h-14 max-w-4xl items-center gap-3 px-4 pt-[env(safe-area-inset-top)] sm:px-6 lg:hidden">
+            <AnimatedInfinity size={40} animate={false} />
+            <span className="truncate text-sm font-semibold">Infinity Barbers</span>
           </div>
           <div className="mx-auto hidden min-h-16 max-w-4xl items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:flex">
             <Link

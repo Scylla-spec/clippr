@@ -20,7 +20,7 @@ const ADMIN_PAGE_TITLES: Record<string, string> = {
 }
 
 export default function AdminLayout() {
-  const { signOut, user } = useAuth()
+  const { signOut } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const [isSigningOut, setIsSigningOut] = useState(false)
@@ -36,13 +36,6 @@ export default function AdminLayout() {
   }
 
   const pageTitle = ADMIN_PAGE_TITLES[location.pathname] ?? 'Infinity Barbers'
-  const initials = (user?.profile?.full_name ?? user?.email ?? 'A')
-    .split(/[\s@]+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join('')
-
   const isDashboard = location.pathname === '/admin/dashboard'
 
   return (
@@ -58,16 +51,6 @@ export default function AdminLayout() {
             <span className="sr-only">
               {formatShortDateInHarare()} · {pageTitle}
             </span>
-          </div>
-          <div className="flex shrink-0 items-center gap-2">
-            <button
-              type="button"
-              aria-label="Open account settings"
-              onClick={() => navigate('/admin/settings')}
-              className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-brand-500 text-sm font-bold text-on-brand"
-            >
-              {initials}
-            </button>
           </div>
         </header>
       }

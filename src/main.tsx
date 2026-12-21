@@ -6,6 +6,9 @@ import '@fontsource/poppins/500.css'
 import '@fontsource/poppins/600.css'
 import '@fontsource/poppins/700.css'
 import './index.css'
+import { initTheme } from '@/lib/theme'
+
+initTheme()
 
 const rootElement = document.getElementById('root')
 if (!rootElement) throw new Error('Root element not found')

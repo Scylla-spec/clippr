@@ -182,12 +182,6 @@ export default function AdminDashboardPage() {
   const isLoading = isLoadingBookings || isLoadingBarbers
   const error = bookingsError ?? barberError
   const adminName = user?.profile?.full_name?.trim().split(/\s+/)[0] || 'Shop Admin'
-  const initials = (user?.profile?.full_name ?? user?.email ?? 'A')
-    .split(/[\s@]+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join('')
   const formattedToday = formatDateInHarare(new Date().toISOString())
 
   return (
@@ -211,42 +205,28 @@ export default function AdminDashboardPage() {
           }}
         />
 
-        <div className="relative z-10 flex items-start justify-between gap-4 px-5 py-5 sm:p-6 lg:mx-auto lg:min-h-[188px] lg:max-w-screen-2xl lg:items-center lg:px-8 lg:py-8">
-          <div className="flex min-w-0 items-stretch gap-4">
-            <span
-              aria-hidden="true"
-              className="hidden w-1 shrink-0 rounded-full bg-brand-500 lg:block"
-            />
-            <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-400">
-                Welcome back
-              </p>
-              <h1 className="mt-1 text-[24px] font-bold leading-tight tracking-tight sm:text-3xl lg:text-4xl">
-                {getHarareGreeting()}, {adminName}!
-              </h1>
-              <p className="mt-1 text-xs text-white/75 sm:text-sm">
-                Here&apos;s what&apos;s happening at your barbershop today.
-              </p>
-              <div className="mt-3.5 flex flex-wrap gap-2">
-                <span className="inline-flex min-h-8 items-center gap-2 rounded-full border border-white/10 bg-black/35 px-3 text-xs font-medium backdrop-blur-sm">
-                  <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
-                  Shop Open
-                </span>
-                <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-white/10 bg-black/35 px-3 text-xs font-medium backdrop-blur-sm">
-                  <CalendarDays className="h-3.5 w-3.5 text-brand-300" aria-hidden="true" />
-                  {formattedToday}
-                </span>
-              </div>
+        <div className="relative z-10 flex items-start gap-4 px-5 py-5 sm:p-6 lg:mx-auto lg:min-h-[188px] lg:max-w-screen-2xl lg:items-center lg:px-8 lg:py-8">
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-400">
+              Welcome back
+            </p>
+            <h1 className="mt-1 text-[24px] font-bold leading-tight tracking-tight sm:text-3xl lg:text-4xl">
+              {getHarareGreeting()}, {adminName}!
+            </h1>
+            <p className="mt-1 text-xs text-white/75 sm:text-sm">
+              Here&apos;s what&apos;s happening at your barbershop today.
+            </p>
+            <div className="mt-3.5 flex flex-wrap gap-2">
+              <span className="inline-flex min-h-8 items-center gap-2 rounded-full border border-white/10 bg-black/35 px-3 text-xs font-medium backdrop-blur-sm">
+                <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
+                Shop Open
+              </span>
+              <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-white/10 bg-black/35 px-3 text-xs font-medium backdrop-blur-sm">
+                <CalendarDays className="h-3.5 w-3.5 text-brand-300" aria-hidden="true" />
+                {formattedToday}
+              </span>
             </div>
           </div>
-
-          <Link
-            to="/admin/settings"
-            aria-label="Open account settings"
-            className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-500 text-sm font-bold text-on-brand shadow-ui-md transition-colors hover:bg-brand-400 lg:inline-flex"
-          >
-            {initials}
-          </Link>
         </div>
       </section>
 
@@ -420,20 +400,18 @@ export default function AdminDashboardPage() {
               <Zap className="h-5 w-5 text-brand-500" aria-hidden="true" />
               Quick Actions
             </h2>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2">
               {QUICK_ACTIONS.map(({ label, to, Icon, state }) => (
                 <Link
                   key={label}
                   to={to}
                   state={state}
-                  className="group flex min-h-[68px] items-center gap-3 rounded-ui-lg border border-border bg-page/40 px-3.5 py-3 transition-colors hover:border-brand-300 hover:bg-page"
+                  className="group flex min-h-[60px] items-center gap-3 rounded-ui-lg border border-border bg-page/40 px-3.5 py-2.5 transition-colors hover:border-brand-300 hover:bg-page"
                 >
-                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-ui-md bg-brand-100 text-brand-500 dark:bg-brand-500/15 dark:text-brand-400">
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-ui-md bg-brand-100 text-brand-500 dark:bg-brand-500/15 dark:text-brand-400">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </span>
-                  <span className="min-w-0 flex-1 truncate text-sm font-semibold text-text">
-                    {label}
-                  </span>
+                  <span className="min-w-0 flex-1 text-sm font-semibold text-text">{label}</span>
                   <ChevronRight
                     className="h-4 w-4 shrink-0 text-text-muted transition-transform group-hover:translate-x-0.5"
                     aria-hidden="true"

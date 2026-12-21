@@ -19,15 +19,17 @@ export default defineConfig({
         'icons/icon-512-maskable.png',
       ],
       manifest: {
+        id: '/',
         name: 'Infinity Barbers',
         short_name: 'Infinity',
         description: 'Installable barbershop queue management and booking system',
         start_url: '/',
         scope: '/',
         display: 'standalone',
+        display_override: ['standalone', 'minimal-ui'],
         orientation: 'portrait-primary',
-        theme_color: '#f59e0b',
-        background_color: '#10101f',
+        theme_color: '#1C1C1E',
+        background_color: '#161618',
         lang: 'en',
         categories: ['business', 'productivity', 'lifestyle'],
         icons: [
@@ -51,6 +53,13 @@ export default defineConfig({
           },
         ],
         shortcuts: [
+          {
+            name: 'Walk-in',
+            short_name: 'Walk-in',
+            description: 'Add a walk-in client',
+            url: '/admin/walk-ins',
+            icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }],
+          },
           {
             name: 'Barber Chair',
             short_name: 'My Chair',
