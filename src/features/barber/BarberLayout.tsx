@@ -1,5 +1,4 @@
 import { Outlet, useNavigate, Link } from 'react-router-dom'
-import { LogOut } from 'lucide-react'
 import { useAuth } from '@/features/auth/useAuth'
 import { Button } from '@/components/ui/Button'
 import { AnimatedInfinity } from '@/components/brand/AnimatedInfinity'
@@ -30,16 +29,6 @@ export default function BarberLayout() {
               <span className="truncate text-sm font-semibold">Infinity Barbers</span>
             </div>
             <div className="flex shrink-0 items-center gap-1">
-              <button
-                type="button"
-                onClick={() => void handleSignOut()}
-                disabled={isSigningOut}
-                aria-label="Sign out"
-                className="inline-flex min-h-12 items-center justify-center gap-1 rounded-ui-md px-2 text-xs font-medium text-sidebar-text hover:bg-sidebar-hover hover:text-white disabled:opacity-60"
-              >
-                <LogOut className="h-4 w-4" aria-hidden="true" />
-                <span>Sign out</span>
-              </button>
               <Link
                 to="/barber/account"
                 aria-label={`Account settings for ${user?.profile?.full_name ?? 'barber'}`}

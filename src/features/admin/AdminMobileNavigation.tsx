@@ -11,12 +11,15 @@ import {
   LogOut,
   Menu,
   Plus,
+  Scissors,
   Settings,
+  UserCog,
   Users,
   X,
   type LucideIcon,
 } from 'lucide-react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { InfinityMark } from '@/components/brand/Logo'
 import { useAuth } from '@/features/auth/useAuth'
 import { usePwaInstall } from '@/features/pwa/usePwaInstall'
 import { cn } from '@/lib/utils'
@@ -220,13 +223,13 @@ function ActionOption({
 
 export function AdminMorePage() {
   const navigate = useNavigate()
-  const { signOut } = useAuth()
+  const { signOut, user } = useAuth()
   const { isInstallable, isInstalled, isIosSafari, installApp } = usePwaInstall()
   const [installMessage, setInstallMessage] = useState('')
   const [isSigningOut, setIsSigningOut] = useState(false)
 
   const links: { label: string; to: string; Icon: LucideIcon }[] = [
-    { label: 'Team', to: '/admin/barbers', Icon: Users },
+    { label: 'Team', to: '/admin/barbers', Icon: UserCog },
     { label: 'Services', to: '/admin/services', Icon: BriefcaseBusiness },
     { label: 'Reports', to: '/admin/reports', Icon: ChartColumn },
     { label: 'Settings', to: '/admin/settings', Icon: Settings },
@@ -264,10 +267,24 @@ export function AdminMorePage() {
 
   return (
     <div className="mx-auto w-full max-w-2xl space-y-4">
-      <h1 className="text-2xl font-bold tracking-tight">More</h1>
+      <section className="relative overflow-hidden rounded-ui-xl bg-[radial-gradient(120%_140%_at_100%_0%,rgba(255,138,0,0.4),transparent_55%),linear-gradient(160deg,#2a2a2d,#161618)] p-5 text-white shadow-ui-sm">
+        <div className="relative z-10 flex items-center gap-3">
+          <InfinityMark className="h-8 w-12 shrink-0 text-brand-500" />
+          <div className="min-w-0">
+            <h1 className="text-lg font-bold tracking-tight">More</h1>
+            <p className="truncate text-xs text-brand-300">
+              {user?.profile?.full_name ?? user?.email ?? 'INFINITY BARBERS · Look Good. Feel Great.'}
+            </p>
+          </div>
+        </div>
+        <Scissors
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-4 -right-2 h-24 w-24 -rotate-45 text-white/10"
+        />
+      </section>
       <nav
         aria-label="More options"
-        className="overflow-hidden rounded-ui-lg border border-border bg-surface"
+        className="overflow-hidden rounded-ui-lg border border-border bg-surface shadow-ui-sm"
       >
         {links.map(({ label, to, Icon }) => (
           <NavLink

@@ -3,14 +3,14 @@ import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import { AdminSidebar } from '@/features/admin/AdminSidebar'
 
-function renderSidebar(path = '/admin/dashboard', onNavigate = vi.fn()) {
+function renderSidebar(path = '/admin/dashboard') {
   const onSignOut = vi.fn()
   render(
     <MemoryRouter initialEntries={[path]}>
-      <AdminSidebar onNavigate={onNavigate} onSignOut={onSignOut} isSigningOut={false} />
+      <AdminSidebar onSignOut={onSignOut} isSigningOut={false} />
     </MemoryRouter>,
   )
-  return { onNavigate, onSignOut }
+  return { onSignOut }
 }
 
 describe('AdminSidebar', () => {
@@ -46,12 +46,8 @@ describe('AdminSidebar', () => {
     expect(onSignOut).toHaveBeenCalledOnce()
   })
 
-  it('keeps navigation labels and the full brand visible in the tablet drawer', () => {
-    render(
-      <MemoryRouter initialEntries={['/admin/dashboard']}>
-        <AdminSidebar presentation="drawer" onSignOut={vi.fn()} isSigningOut={false} />
-      </MemoryRouter>,
-    )
+  it('shows brand identity and navigation labels in the desktop sidebar', () => {
+    renderSidebar()
 
     expect(screen.getByText('INFINITY BARBERS')).toBeVisible()
     expect(screen.getByText('Look Good. Feel Great.')).toBeVisible()

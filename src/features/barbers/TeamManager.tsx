@@ -25,13 +25,7 @@ export function TeamManager() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-bold text-surface-900 dark:text-white">Team members</h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Create administrator or barber accounts and manage barber availability.
-          </p>
-        </div>
+      <div className="flex justify-end">
         <Button variant="primary" size="sm" onClick={() => setIsModalOpen(true)}>
           + Add User
         </Button>

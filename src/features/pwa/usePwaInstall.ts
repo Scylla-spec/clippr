@@ -20,7 +20,8 @@ export function usePwaInstall() {
   useEffect(() => {
     // 1. Detect if running as standalone PWA
     const isStandalone =
-      window.matchMedia('(display-mode: standalone)').matches ||
+      (typeof window.matchMedia === 'function' &&
+        window.matchMedia('(display-mode: standalone)').matches) ||
       ('standalone' in window.navigator && Boolean((window.navigator as unknown as { standalone: boolean }).standalone))
 
     if (isStandalone) {

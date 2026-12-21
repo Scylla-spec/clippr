@@ -49,13 +49,7 @@ export function ServicesManager() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-bold text-surface-900 dark:text-white">Services</h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Define service offerings, standard durations, and pricing.
-          </p>
-        </div>
+      <div className="flex justify-end">
         <Button variant="primary" size="sm" onClick={handleOpenCreate}>
           + Add Service
         </Button>

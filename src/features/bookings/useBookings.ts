@@ -42,7 +42,7 @@ export const BOOKINGS_QUERY_KEY = ['bookings'] as const
 
 function invalidateBookingViews(queryClient: ReturnType<typeof useQueryClient>) {
   void queryClient.invalidateQueries({ queryKey: BOOKINGS_QUERY_KEY })
-  void queryClient.invalidateQueries({ queryKey: ['admin-dashboard-bookings'] })
+  void queryClient.invalidateQueries({ queryKey: ['admin-dashboard-today-queue'] })
   void queryClient.invalidateQueries({ queryKey: ['admin-reports'] })
   void queryClient.invalidateQueries({ queryKey: ['admin-customers'] })
 }
