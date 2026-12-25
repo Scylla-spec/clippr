@@ -15,6 +15,10 @@ const ADMIN_PAGE_TITLES: Record<string, string> = {
   '/admin/barbers': 'Team',
   '/admin/services': 'Services',
   '/admin/reports': 'Reports',
+  '/admin/finance': 'Finance Overview',
+  '/admin/finance/income': 'Income',
+  '/admin/finance/expenses': 'Expenses',
+  '/admin/finance/transactions': 'Transactions',
   '/admin/settings': 'Settings',
   '/admin/more': 'More',
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Timer, Banknote, Armchair } from 'lucide-react'
+import { Banknote, Pencil, Plus, Power, Scissors, Timer } from 'lucide-react'
 import {
   useServices,
   useCreateService,
@@ -10,7 +10,6 @@ import type { Service } from '@/lib/database.types'
 import type { ServiceFormData } from './service.schema'
 import { Button } from '@/components/ui/Button'
 import { Card, CardBody } from '@/components/ui/Card'
-import { Badge } from '@/components/ui/Badge'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { ErrorMessage } from '@/components/ui/ErrorMessage'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
@@ -48,15 +47,27 @@ export function ServicesManager() {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex justify-end">
-        <Button variant="primary" size="sm" onClick={handleOpenCreate}>
-          + Add Service
+    <div className="space-y-6">
+      <header className="flex items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-text sm:text-3xl">Services</h1>
+          <p className="mt-1 text-sm text-text-muted">
+            Manage service offerings, durations, and prices.
+          </p>
+        </div>
+        <Button
+          variant="primary"
+          size="sm"
+          onClick={handleOpenCreate}
+          className="shrink-0 gap-2 px-4"
+        >
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          Add Service
         </Button>
-      </div>
+      </header>
 
       {isLoading ? (
-        <div className="py-12 flex justify-center">
+        <div className="flex justify-center py-16">
           <div className="h-8 w-8 animate-spin rounded-full border-4 border-brand-500 border-t-transparent" />
         </div>
       ) : error ? (
@@ -68,7 +79,7 @@ export function ServicesManager() {
         <Card>
           <CardBody>
             <EmptyState
-              icon={<Armchair className="h-10 w-10 text-slate-400" aria-hidden="true" />}
+              icon={<Scissors className="h-10 w-10 text-slate-400" aria-hidden="true" />}
               title="No services configured"
               description="Add services such as Haircuts or Shaves so bookings can be created."
               action={
@@ -84,45 +95,53 @@ export function ServicesManager() {
           {services.map((svc) => (
             <Card
               key={svc.id}
-              className={`transition-shadow hover:shadow-md ${
-                !svc.is_active ? 'opacity-60 bg-slate-50 dark:bg-surface-800/50' : ''
+              className={`overflow-hidden border border-border transition-all hover:-translate-y-0.5 hover:shadow-ui-md ${
+                !svc.is_active ? 'bg-slate-50/70 opacity-75 dark:bg-surface-800/50' : ''
               }`}
             >
-              <CardBody className="p-4 flex flex-col justify-between h-full space-y-3">
-                <div className="space-y-1">
-                  <div className="flex items-start justify-between gap-2">
-                    <h3 className="font-semibold text-surface-900 dark:text-white leading-tight">
+              <CardBody className="flex h-full flex-col p-0">
+                <div className="flex items-start justify-between gap-3 p-4 pb-3">
+                  <div className="min-w-0">
+                    <h3 className="truncate text-base font-bold text-surface-900 dark:text-white">
                       {svc.name}
                     </h3>
-                    <Badge variant={svc.is_active ? 'success' : 'default'}>
-                      {svc.is_active ? 'Active' : 'Inactive'}
-                    </Badge>
-                  </div>
-                  <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 pt-1">
-                    <span className="flex items-center gap-1">
-                      <Timer className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                    <div className="mt-2 flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+                      <span className="flex items-center gap-1.5">
+                        <Timer className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{svc.duration_min} min</span>
-                    </span>
-                    <span className="flex items-center gap-1 font-semibold text-slate-700 dark:text-slate-200">
-                      <Banknote className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                      <span>${Number(svc.price).toFixed(2)}</span>
-                    </span>
+                      </span>
+                      <span className="flex items-center gap-1.5 font-bold text-slate-700 dark:text-slate-200">
+                        <Banknote className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>${Number(svc.price).toFixed(2)}</span>
+                      </span>
+                    </div>
                   </div>
+                  <span
+                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                      svc.is_active
+                        ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
+                        : 'bg-slate-100 text-slate-600 dark:bg-surface-700 dark:text-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        svc.is_active ? 'bg-emerald-500' : 'bg-slate-400'
+                      }`}
+                      aria-hidden="true"
+                    />
+                    {svc.is_active ? 'Active' : 'Inactive'}
+                  </span>
                 </div>
 
-                <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-surface-700">
+                <div className="mt-auto flex items-center justify-end gap-1 border-t border-slate-100 px-3 py-1.5 dark:border-surface-700">
                   <button
                     type="button"
                     onClick={() => handleOpenEdit(svc)}
-                    className="text-xs font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400 p-1 min-h-[44px] flex items-center"
+                    className="flex min-h-11 items-center gap-1.5 rounded-ui-sm px-2.5 text-xs font-semibold text-brand-600 hover:bg-brand-50 dark:text-brand-400 dark:hover:bg-brand-950/30"
                   >
+                    <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                     Edit
                   </button>
-
-                  <span className="text-slate-300 dark:text-surface-600" aria-hidden="true">
-                    |
-                  </span>
-
                   <button
                     type="button"
                     onClick={() => {
@@ -132,12 +151,13 @@ export function ServicesManager() {
                         void toggleActive.mutateAsync({ id: svc.id, is_active: true })
                       }
                     }}
-                    className={`text-xs font-medium p-1 min-h-[44px] flex items-center ${
+                    className={`flex min-h-11 items-center gap-1.5 rounded-ui-sm px-2.5 text-xs font-semibold ${
                       svc.is_active
-                        ? 'text-red-600 hover:text-red-700 dark:text-red-400'
-                        : 'text-green-600 hover:text-green-700 dark:text-green-400'
+                        ? 'text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30'
+                        : 'text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950/30'
                     }`}
                   >
+                    <Power className="h-3.5 w-3.5" aria-hidden="true" />
                     {svc.is_active ? 'Deactivate' : 'Activate'}
                   </button>
                 </div>

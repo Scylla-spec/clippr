@@ -15,6 +15,10 @@ import {
   Settings,
   UserCog,
   Users,
+  WalletCards,
+  TrendingUp,
+  TrendingDown,
+  List,
   X,
   type LucideIcon,
 } from 'lucide-react'
@@ -232,6 +236,10 @@ export function AdminMorePage() {
     { label: 'Team', to: '/admin/barbers', Icon: UserCog },
     { label: 'Services', to: '/admin/services', Icon: BriefcaseBusiness },
     { label: 'Reports', to: '/admin/reports', Icon: ChartColumn },
+    { label: 'Finance Overview', to: '/admin/finance', Icon: WalletCards },
+    { label: 'Income', to: '/admin/finance/income', Icon: TrendingUp },
+    { label: 'Expenses', to: '/admin/finance/expenses', Icon: TrendingDown },
+    { label: 'Transactions', to: '/admin/finance/transactions', Icon: List },
     { label: 'Settings', to: '/admin/settings', Icon: Settings },
   ]
 

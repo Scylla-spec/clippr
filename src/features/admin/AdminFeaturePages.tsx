@@ -1,7 +1,18 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { format, startOfMonth, startOfYear, subDays } from 'date-fns'
-import { CalendarDays, ChevronRight, Download, MessageCircle, Phone, Users, X } from 'lucide-react'
+import {
+  CalendarDays,
+  ChevronRight,
+  CircleDollarSign,
+  Download,
+  MessageCircle,
+  Phone,
+  Scissors,
+  UserRoundCheck,
+  Users,
+  X,
+} from 'lucide-react'
 import { DayViewSchedule } from '@/features/bookings/DayViewSchedule'
 import { TeamManager } from '@/features/barbers/TeamManager'
 import { ServicesManager } from '@/features/services/ServicesManager'
@@ -69,11 +80,7 @@ export function AdminBarbersPage() {
 }
 
 export function AdminServicesPage() {
-  return (
-    <PageFrame title="Services" description="Manage service offerings, durations, and prices.">
-      <ServicesManager />
-    </PageFrame>
-  )
+  return <ServicesManager />
 }
 
 interface CustomerRow {
@@ -340,9 +347,9 @@ interface BookingChartBucket {
 function getBookingChartBuckets(
   bookings: ReportBooking[],
   period: ReportPeriod,
-  today: string,
+  endDate: string,
 ): BookingChartBucket[] {
-  const date = new Date(`${today}T12:00:00`)
+  const date = new Date(`${endDate}T12:00:00`)
   const buckets =
     period === 'yearly'
       ? Array.from({ length: 12 }, (_, index) => {
@@ -436,8 +443,8 @@ export function AdminReportsPage() {
     return [...totals.entries()].sort((a, b) => b[1].revenue - a[1].revenue)
   }, [completed])
   const chartBuckets = useMemo(
-    () => getBookingChartBuckets(bookings ?? [], period, today),
-    [bookings, period, today],
+    () => getBookingChartBuckets(bookings ?? [], period, toDate),
+    [bookings, period, toDate],
   )
   const chartMax = Math.max(1, ...chartBuckets.map((bucket) => bucket.count))
 
@@ -486,29 +493,35 @@ export function AdminReportsPage() {
       description="Review booking activity and completed-service revenue for a date range. Revenue uses current service prices because booking-time prices are not stored."
     >
       <Card>
-        <CardBody className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Input
-              label="From"
-              type="date"
-              value={fromDate}
-              max={toDate || undefined}
-              onChange={(event) => setFromDate(event.target.value)}
-            />
-            <Input
-              label="To"
-              type="date"
-              value={toDate}
-              min={fromDate || undefined}
-              max={today}
-              onChange={(event) => setToDate(event.target.value)}
-            />
+        <CardBody className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="grid grid-cols-2 gap-3">
+              <Input
+                label="From"
+                type="date"
+                value={fromDate}
+                max={toDate || undefined}
+                onChange={(event) => setFromDate(event.target.value)}
+              />
+              <Input
+                label="To"
+                type="date"
+                value={toDate}
+                min={fromDate || undefined}
+                max={today}
+                onChange={(event) => setToDate(event.target.value)}
+              />
+            </div>
+            <span className="mb-2 hidden text-xs font-medium text-text-muted md:inline">
+              {fromDate} — {toDate}
+            </span>
           </div>
           <Button
             type="button"
             variant="secondary"
             onClick={downloadCsv}
             disabled={isLoading || Boolean(error) || !bookings?.length}
+            className="shrink-0"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             Export CSV
@@ -528,11 +541,11 @@ export function AdminReportsPage() {
       ) : (
         <>
           <Card>
-            <CardBody>
+            <CardBody className="p-5 sm:p-6">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <h2 className="text-lg font-semibold">Bookings over time</h2>
-                  <p className="text-sm text-text-muted">
+                  <p className="mt-1 text-sm text-text-muted">
                     {bookings?.length ?? 0} total in this period
                   </p>
                 </div>
@@ -561,20 +574,29 @@ export function AdminReportsPage() {
               <div
                 role="img"
                 aria-label={`${period} bookings chart, ${bookings?.length ?? 0} bookings total`}
-                className="mt-5 grid h-48 auto-cols-fr grid-flow-col items-end gap-1 border-b border-border px-1"
+                className="relative mt-6 grid h-56 auto-cols-fr grid-flow-col items-end gap-1 border-b border-border px-1"
               >
+                <div className="pointer-events-none absolute inset-x-0 bottom-[25%] border-t border-dashed border-border/70" aria-hidden="true" />
+                <div className="pointer-events-none absolute inset-x-0 bottom-[50%] border-t border-dashed border-border/70" aria-hidden="true" />
+                <div className="pointer-events-none absolute inset-x-0 bottom-[75%] border-t border-dashed border-border/70" aria-hidden="true" />
                 {chartBuckets.map((bucket) => (
                   <div
                     key={bucket.key}
-                    className="flex h-full min-w-0 flex-col items-center justify-end gap-1"
+                    className="relative z-10 flex h-full min-w-0 flex-col items-center justify-end gap-1"
                     title={`${bucket.label}: ${bucket.count} bookings`}
                   >
-                    <span className="text-[10px] tabular-nums text-text-muted">
-                      {bucket.count || ''}
-                    </span>
-                    <div className="flex h-36 w-full items-end">
+                    {bucket.count > 0 && (
+                      <span className="mb-1 rounded-full bg-surface px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-brand-700 shadow-ui-sm dark:text-brand-300">
+                        {bucket.count}
+                      </span>
+                    )}
+                    <div className="flex h-44 w-full items-end">
                       <span
-                        className="mx-auto w-full max-w-8 rounded-t bg-brand-500 motion-safe:transition-[height] motion-safe:duration-300"
+                        className={`mx-auto w-full max-w-9 rounded-t-md motion-safe:transition-[height] motion-safe:duration-300 ${
+                          bucket.count > 0
+                            ? 'bg-gradient-to-t from-brand-600 to-brand-400'
+                            : 'bg-slate-200/80 dark:bg-surface-700'
+                        }`}
                         style={{
                           height: `${bucket.count === 0 ? 2 : Math.max(8, (bucket.count / chartMax) * 100)}%`,
                         }}
@@ -595,18 +617,40 @@ export function AdminReportsPage() {
           </Card>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {[
-              ['Bookings', bookings?.length ?? 0],
-              [
-                'Appointments',
-                bookings?.filter((item) => item.source === 'appointment').length ?? 0,
-              ],
-              ['Walk-ins', bookings?.filter((item) => item.source === 'walk_in').length ?? 0],
-              ['Completed revenue', `$${revenue.toFixed(2)}`],
-            ].map(([label, value]) => (
-              <Card key={label}>
-                <CardBody>
-                  <p className="text-sm text-text-muted">{label}</p>
-                  <p className="mt-2 text-2xl font-bold text-text">{value}</p>
+              {
+                label: 'Bookings',
+                value: bookings?.length ?? 0,
+                Icon: CalendarDays,
+                tone: 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300',
+              },
+              {
+                label: 'Appointments',
+                value: bookings?.filter((item) => item.source === 'appointment').length ?? 0,
+                Icon: UserRoundCheck,
+                tone: 'bg-violet-50 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300',
+              },
+              {
+                label: 'Walk-ins',
+                value: bookings?.filter((item) => item.source === 'walk_in').length ?? 0,
+                Icon: Users,
+                tone: 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300',
+              },
+              {
+                label: 'Completed revenue',
+                value: `$${revenue.toFixed(2)}`,
+                Icon: CircleDollarSign,
+                tone: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300',
+              },
+            ].map(({ label, value, Icon, tone }) => (
+              <Card key={label} className="overflow-hidden border border-border">
+                <CardBody className="flex items-center justify-between gap-3 p-4">
+                  <div>
+                    <p className="text-xs font-medium uppercase tracking-wide text-text-muted">{label}</p>
+                    <p className="mt-2 text-2xl font-bold tabular-nums text-text">{value}</p>
+                  </div>
+                  <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${tone}`}>
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </span>
                 </CardBody>
               </Card>
             ))}
@@ -619,14 +663,14 @@ export function AdminReportsPage() {
             />
           ) : (
             <Card>
-              <CardBody>
+              <CardBody className="p-5 sm:p-6">
                 <h2 className="mb-4 text-lg font-semibold text-text">
                   Completed services by barber
                 </h2>
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[30rem] border-collapse text-left text-sm">
                     <thead>
-                      <tr className="border-b border-border text-xs uppercase tracking-wide text-text-muted">
+                      <tr className="border-b border-border bg-page/60 text-xs uppercase tracking-wide text-text-muted">
                         <th scope="col" className="px-3 py-3 font-semibold">
                           Barber
                         </th>
@@ -639,12 +683,33 @@ export function AdminReportsPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {barberTotals.map(([name, totals]) => (
+                      {barberTotals.map(([name, totals], index) => (
                         <tr key={name} className="border-b border-border last:border-0">
                           <th scope="row" className="px-3 py-4 font-medium text-text">
-                            {name}
+                            <div className="flex items-center gap-3">
+                              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-900 text-xs font-bold text-white">
+                                {name
+                                  .split(/\s+/)
+                                  .slice(0, 2)
+                                  .map((part) => part.charAt(0).toUpperCase())
+                                  .join('')}
+                              </span>
+                              <span>
+                                {name}
+                                {index === 0 && (
+                                  <span className="ml-2 rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-bold uppercase text-brand-700 dark:bg-brand-950/40 dark:text-brand-300">
+                                    Top barber
+                                  </span>
+                                )}
+                              </span>
+                            </div>
                           </th>
-                          <td className="px-3 py-4 text-text-muted">{totals.bookings}</td>
+                          <td className="px-3 py-4">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                              <Scissors className="h-3.5 w-3.5" aria-hidden="true" />
+                              {totals.bookings}
+                            </span>
+                          </td>
                           <td className="px-3 py-4 font-semibold text-text">
                             ${totals.revenue.toFixed(2)}
                           </td>

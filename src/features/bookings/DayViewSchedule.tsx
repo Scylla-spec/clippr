@@ -8,6 +8,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock3,
+  CircleDollarSign,
   Footprints,
   MessageCircle,
   Phone,
@@ -32,6 +33,7 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { ErrorMessage } from '@/components/ui/ErrorMessage'
 import { CreateBookingModal } from './CreateBookingModal'
 import { AddWalkInModal } from './AddWalkInModal'
+import { useFinanceTransactions, useRecordBookingIncome } from '@/features/finance/useFinance'
 
 type BookingSourceFilter = 'all' | 'appointment' | 'walk_in'
 type BookingStatusAction = 'done' | 'no_show' | 'cancelled'
@@ -63,6 +65,13 @@ function BookingDetailSheet({
   isUpdating: boolean
 }) {
   const isTerminal = ['done', 'no_show', 'cancelled'].includes(booking.status)
+  const [paymentMethod, setPaymentMethod] =
+    useState<'Cash' | 'Bank Transfer' | 'EcoCash' | 'Card' | 'Other'>('Cash')
+  const recordIncome = useRecordBookingIncome()
+  const { data: incomeTransactions = [] } = useFinanceTransactions({ type: 'income' })
+  const incomeAlreadyRecorded = incomeTransactions.some(
+    (transaction) => transaction.booking_id === booking.id,
+  )
   const phoneDigits = normalizePhone(booking.client.phone).replace(/\D/g, '')
   const whatsAppHref = `https://wa.me/${phoneDigits}`
 
@@ -179,6 +188,56 @@ function BookingDetailSheet({
             )}
           </div>
         ) : null}
+        {booking.status === 'done' && (
+          <div className="mt-4 rounded-ui-md border border-border p-3">
+            {incomeAlreadyRecorded ? (
+              <p className="flex items-center gap-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
+                <CircleDollarSign className="h-4 w-4" aria-hidden="true" />
+                Payment already recorded
+              </p>
+            ) : (
+              <>
+                <p className="mb-2 text-sm font-semibold text-text">Record payment</p>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto]">
+                  <select
+                    value={paymentMethod}
+                    onChange={(event) =>
+                      setPaymentMethod(
+                        event.target.value as
+                          | 'Cash'
+                          | 'Bank Transfer'
+                          | 'EcoCash'
+                          | 'Card'
+                          | 'Other',
+                      )
+                    }
+                    aria-label="Payment method"
+                    className="min-h-12 rounded-ui-md border border-border bg-surface px-3 text-sm text-text"
+                  >
+                    {['Cash', 'Bank Transfer', 'EcoCash', 'Card', 'Other'].map((method) => (
+                      <option key={method} value={method}>
+                        {method}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    disabled={recordIncome.isPending}
+                    onClick={() =>
+                      recordIncome.mutate({
+                        bookingId: booking.id,
+                        paymentMethod,
+                      })
+                    }
+                    className="min-h-12 rounded-ui-md bg-emerald-600 px-4 text-sm font-semibold text-white disabled:opacity-60"
+                  >
+                    {recordIncome.isPending ? 'Recording…' : 'Record payment'}
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
       </section>
     </div>
   )

@@ -39,6 +39,26 @@ const AdminReportsPage = lazy(() =>
     default: module.AdminReportsPage,
   })),
 )
+const FinanceOverviewPage = lazy(() =>
+  import('@/features/finance/FinancePages').then((module) => ({
+    default: module.FinanceOverviewPage,
+  })),
+)
+const FinanceIncomePage = lazy(() =>
+  import('@/features/finance/FinancePages').then((module) => ({
+    default: module.FinanceIncomePage,
+  })),
+)
+const FinanceExpensesPage = lazy(() =>
+  import('@/features/finance/FinancePages').then((module) => ({
+    default: module.FinanceExpensesPage,
+  })),
+)
+const FinanceTransactionsPage = lazy(() =>
+  import('@/features/finance/FinancePages').then((module) => ({
+    default: module.FinanceTransactionsPage,
+  })),
+)
 const AdminSettingsPage = lazy(() =>
   import('@/features/account/AccountSettingsPage').then((module) => ({
     default: module.AccountSettingsPage,
@@ -152,6 +172,38 @@ export const router = createBrowserRouter([
         element: (
           <Lazy>
             <AdminReportsPage />
+          </Lazy>
+        ),
+      },
+      {
+        path: 'finance',
+        element: (
+          <Lazy>
+            <FinanceOverviewPage />
+          </Lazy>
+        ),
+      },
+      {
+        path: 'finance/income',
+        element: (
+          <Lazy>
+            <FinanceIncomePage />
+          </Lazy>
+        ),
+      },
+      {
+        path: 'finance/expenses',
+        element: (
+          <Lazy>
+            <FinanceExpensesPage />
+          </Lazy>
+        ),
+      },
+      {
+        path: 'finance/transactions',
+        element: (
+          <Lazy>
+            <FinanceTransactionsPage />
           </Lazy>
         ),
       },

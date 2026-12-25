@@ -167,6 +167,63 @@ export type Database = {
           },
         ]
       }
+      financial_transactions: {
+        Row: {
+          id: string
+          type: 'income' | 'expense'
+          amount: number
+          category: string
+          transaction_date: string
+          payment_method: 'Cash' | 'Bank Transfer' | 'EcoCash' | 'Card' | 'Other'
+          description: string
+          receipt_url: string | null
+          booking_id: string | null
+          recorded_by: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          type: 'income' | 'expense'
+          amount: number
+          category: string
+          transaction_date: string
+          payment_method: 'Cash' | 'Bank Transfer' | 'EcoCash' | 'Card' | 'Other'
+          description?: string
+          receipt_url?: string | null
+          booking_id?: string | null
+          recorded_by: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          type?: 'income' | 'expense'
+          amount?: number
+          category?: string
+          transaction_date?: string
+          payment_method?: 'Cash' | 'Bank Transfer' | 'EcoCash' | 'Card' | 'Other'
+          description?: string
+          receipt_url?: string | null
+          booking_id?: string | null
+          recorded_by?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'financial_transactions_booking_id_fkey'
+            columns: ['booking_id']
+            isOneToOne: false
+            referencedRelation: 'bookings'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'financial_transactions_recorded_by_fkey'
+            columns: ['recorded_by']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
     }
     Views: {
       today_queue: {
@@ -198,6 +255,14 @@ export type Database = {
       auth_role: {
         Args: Record<string, never>
         Returns: Database['public']['Enums']['user_role']
+      }
+      record_booking_income: {
+        Args: {
+          p_booking_id: string
+          p_payment_method?: string
+          p_description?: string
+        }
+        Returns: string
       }
     }
     Enums: {

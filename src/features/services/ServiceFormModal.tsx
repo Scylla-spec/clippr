@@ -5,6 +5,7 @@ import { serviceSchema, type ServiceFormData } from './service.schema'
 import type { Service } from '@/lib/database.types'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
+import { X } from 'lucide-react'
 
 interface ServiceFormModalProps {
   isOpen: boolean
@@ -63,14 +64,28 @@ export function ServiceFormModal({
       aria-labelledby="service-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
     >
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl dark:bg-surface-800">
-        <h2 id="service-modal-title" className="text-lg font-bold text-surface-900 dark:text-white">
-          {serviceToEdit ? 'Edit Service' : 'Add New Service'}
-        </h2>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-          Services are used to automatically compute booking durations and queue schedules.
-        </p>
+      <div className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-surface-800">
+        <div className="flex items-start justify-between border-b border-slate-100 px-6 py-5 dark:border-surface-700">
+          <div>
+            <h2 id="service-modal-title" className="text-lg font-bold text-surface-900 dark:text-white">
+              {serviceToEdit ? 'Edit Service' : 'Add New Service'}
+            </h2>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              Configure duration and pricing for bookings.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={isLoading}
+            aria-label="Close"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50 dark:hover:bg-surface-700 dark:hover:text-white"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
 
+        <div className="px-6 py-5">
         <form
           noValidate
           onSubmit={handleSubmit(async (data) => {
@@ -127,7 +142,7 @@ export function ServiceFormModal({
             </label>
           </div>
 
-          <div className="mt-6 flex justify-end gap-3 pt-2">
+          <div className="mt-6 flex justify-end gap-3 border-t border-slate-100 pt-4 dark:border-surface-700">
             <Button type="button" variant="secondary" onClick={onClose} disabled={isLoading}>
               Cancel
             </Button>
@@ -136,6 +151,7 @@ export function ServiceFormModal({
             </Button>
           </div>
         </form>
+        </div>
       </div>
     </div>
   )

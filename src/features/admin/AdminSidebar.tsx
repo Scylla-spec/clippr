@@ -9,6 +9,10 @@ import {
   UserCog,
   UserRound,
   Users,
+  WalletCards,
+  TrendingUp,
+  TrendingDown,
+  List,
   type LucideIcon,
 } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
@@ -36,6 +40,13 @@ const primaryNavigation: AdminNavItem[] = [
   { label: 'Team', to: '/admin/barbers', Icon: UserCog },
   { label: 'Services', to: '/admin/services', Icon: BriefcaseBusiness },
   { label: 'Reports', to: '/admin/reports', Icon: ChartColumn },
+]
+
+const financeNavigation: AdminNavItem[] = [
+  { label: 'Finance Overview', to: '/admin/finance', Icon: WalletCards },
+  { label: 'Income', to: '/admin/finance/income', Icon: TrendingUp },
+  { label: 'Expenses', to: '/admin/finance/expenses', Icon: TrendingDown },
+  { label: 'Transactions', to: '/admin/finance/transactions', Icon: List },
 ]
 
 const secondaryNavigation: AdminNavItem[] = [
@@ -87,7 +98,7 @@ export function AdminSidebar({ onSignOut, isSigningOut }: AdminSidebarProps) {
   return (
     <aside
       aria-label="Admin sidebar"
-      className="fixed inset-y-0 left-0 z-40 hidden h-full w-64 flex-col overflow-hidden border-r border-white/5 bg-sidebar text-white lg:flex"
+      className="fixed inset-y-0 left-0 z-40 hidden h-full w-64 flex-col overflow-y-auto border-r border-white/5 bg-sidebar text-white lg:flex"
     >
       <div className="flex min-h-28 items-center justify-center px-4">
         <div className="flex flex-col items-center gap-1.5 text-center">
@@ -101,6 +112,16 @@ export function AdminSidebar({ onSignOut, isSigningOut }: AdminSidebarProps) {
 
       <nav aria-label="Admin navigation" className="flex flex-col gap-1 px-3">
         {primaryNavigation.map((item) => (
+          <NavigationLink key={item.label} item={item} />
+        ))}
+      </nav>
+
+      <div className="mx-4 my-2 border-t border-white/10" />
+      <p className="px-6 pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-sidebar-text">
+        Finance
+      </p>
+      <nav aria-label="Finance navigation" className="flex flex-col gap-1 px-3">
+        {financeNavigation.map((item) => (
           <NavigationLink key={item.label} item={item} />
         ))}
       </nav>
